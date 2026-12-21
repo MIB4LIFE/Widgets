@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Year progress</title>
+<style>
+  * { box-sizing:border-box; margin:0; }
+  body { background:#111; color:#f5f5f5; padding:8px; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; font-size:clamp(7px,1.52vw,16px); }
+  main { max-width:66em; margin:auto; padding:.25em; border:1px solid #333; border-radius:.5em; white-space:nowrap; }
+  #months { display:grid; grid-template-columns:repeat(12,1fr); height:2.5em; background:#312a18; border-radius:.35em; overflow:hidden; text-align:center; line-height:2.5em; font-weight:500; }
+  .progress { display:flex; align-items:center; height:4.6em; margin-top:.45em; padding:0 1.35em; border:1px solid #2a2a2a; border-radius:.5em; }
+  .track { flex:1; height:1.3em; background:#3d3d3d; border-radius:.25em; overflow:hidden; }
+  #fill { width:0; height:100%; background:#f5f5f5; }
+  #pct { font-size:1.12em; font-weight:700; margin-left:2.5em; }
+  .rule { width:2px; height:1.6em; background:#555; margin:0 1.3em; flex:none; }
+  #date { color:#999; font-size:1.08em; margin-right:.5em; }
+  footer { display:flex; align-items:center; height:2.65em; margin-top:.75em; padding:0 1.1em; background:#1f1c12; border:1px solid #38331f; border-radius:.4em; color:#bbb; }
+  footer span { font-size:1.08em; }
+  svg { width:1.4em; height:1.4em; flex:none; fill:none; stroke:#d2ae4e; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .top { display:flex; gap:.35em; }
+  #months { flex:1; margin-left:1.1em; }
+  .badge { display:flex; align-items:center; padding:0 1.1em; background:#1f1c12; border:1px solid #38331f; border-radius:.4em; color:#bbb; }
+  .up { margin-right:.9em; width:1.6em; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div id="months"></div>
+    <div class="badge">
+      <svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
+      <span>Keep going, Flajoe 👑</span>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="track"><div id="fill"></div></div>
+    <div id="pct"></div><div class="rule"></div><div id="date"></div>
+  </div>
+  <footer>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>
+    <div class="rule"></div>
+    <span id="left"></span>
+  </footer>
+</main>
+<script>
+  const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function draw() {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    const total = (Date.UTC(y+1,0,1) - Date.UTC(y,0,1)) / 864e5;
+    const passed = (Date.UTC(y,m,now.getDate()) - Date.UTC(y,0,1)) / 864e5 + 1;
+    const left = total - passed;
+    // Olive up to today's exact spot, blue for the rest of this month, dark after
+    const at = (m + now.getDate() / new Date(y, m+1, 0).getDate()) / 12 * 100;
+    const end = (m + 1) / 12 * 100;
+    const bar = document.getElementById("months");
+    bar.innerHTML = names.map(n => `<span>${n}.</span>`).join("");
+    bar.style.background = `linear-gradient(90deg, #312a18 ${at}%, #1e2a3d ${at}% ${end}%, #181818 ${end}%)`;
+    document.getElementById("fill").style.width = passed / total * 100 + "%";
+    document.getElementById("pct").textContent = Math.round(passed / total * 100) + "%";
+    document.getElementById("date").textContent = `${names[m]} ${y}`;
+    document.getElementById("left").textContent = `~ ${left} ${left === 1 ? "day" : "days"} remaining`;
+  }
+  draw();
+  setInterval(draw, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily trading quote</title>
+<style>
+  * { box-sizing:border-box; margin:0; }
+  body { background:#191919; padding:8px; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; font-size:clamp(12px,2.6vw,17px); }
+  main { max-width:760px; margin:auto; padding:12px; border:1px solid #2e2e2e; border-radius:10px; }
+  .callout { background:#373737; border-radius:8px; padding:1.4em 1.6em; }
+  blockquote { border-left:2px solid #f4f4f4; padding-left:1em; }
+  #text { color:#5e9e75; font-style:italic; line-height:1.6; font-size:1.08em; }
+  #who { margin-top:.8em; color:#f4f4f4; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  #note { color:#9a9a9a; font-weight:400; text-decoration:none; font-size:.85em; }
+  #count { margin-top:.9em; text-align:right; color:#777; font-size:.75em; }
+</style>
+</head>
+<body>
+<main>
+  <div class="callout">
+    <blockquote>
+      <p id="text"></p>
+      <p id="who"></p>
+    </blockquote>
+    <p id="count"></p>
+  </div>
+</main>
+<script>
+  // To add your own: append a line at the end, [quote, author]. Add " (paraphrased)" to the author if it isn't word for word.
+  const Q = [
+    ["The consistent winners think differently from everyone else.", "Mark Douglas"],
+    ["There is time to go long, time to go short and time to go fishing.", "Jesse Livermore"],
+    ["Rule No. 1: Never lose money. Rule No. 2: Never forget rule No. 1.", "Warren Buffett"],
+    ["Anything can happen.", "Mark Douglas"],
+    ["The elements of good trading are cutting losses, cutting losses, and cutting losses.", "Ed Seykota"],
+    ["In the short run, the market is a voting machine, but in the long run, it is a weighing machine.", "Benjamin Graham"],
+    ["You don't need to know what is going to happen next in order to make money.", "Mark Douglas"],
+    ["The most important rule of trading is to play great defense, not great offense.", "Paul Tudor Jones"],
+    ["If you don't bet, you can't win. If you lose all your chips, you can't bet.", "Larry Hite"],
+    ["The stock market is a device for transferring money from the impatient to the patient.", "Warren Buffett"],
+    ["Every moment in the market is unique.", "Mark Douglas"],
+    ["Pain + Reflection = Progress.", "Ray Dalio"],
+    ["I know where I'm getting out before I get in.", "Bruce Kovner"],
+    ["The big money is not in the buying or selling, but in the waiting.", "Charlie Munger"],
+    ["An edge is nothing more than an indication of a higher probability of one thing happening over another.", "Mark Douglas"],
+    ["Losers average losers.", "Paul Tudor Jones"],
+    ["Win or lose, everybody gets what they want out of the market.", "Ed Seykota"],
+    ["You can't predict. You can prepare.", "Howard Marks"],
+    ["Wealth is what you don't see.", "Morgan Housel"],
+    ["Markets are never wrong. Opinions often are.", "Jesse Livermore"],
+    ["The investor's chief problem, and even his worst enemy, is likely to be himself.", "Benjamin Graham"],
+    ["You do not rise to the level of your goals. You fall to the level of your systems.", "James Clear"],
+    ["It's not whether you're right or wrong, but how much money you make when you're right and how much you lose when you're wrong.", "George Soros"],
+    ["Time is your friend; impulse is your enemy.", "John Bogle"],
+    ["The most important quality for an investor is temperament, not intellect.", "Warren Buffett"],
+    ["You don't have to trade every day. Patience is part of the edge.", "ICT (paraphrased)"],
+    ["Know what you own, and know why you own it.", "Peter Lynch"],
+    ["Be fearful when others are greedy, and greedy when others are fearful.", "Warren Buffett"],
+    ["The key to trading success is emotional discipline.", "Victor Sperandeo"],
+    ["Don't be a hero. Don't have an ego. Always question yourself and your ability.", "Paul Tudor Jones"],
+    ["The way to build long-term returns is through preservation of capital and home runs.", "Stanley Druckenmiller"],
+    ["Don't take action with a trade until the market itself confirms your opinion.", "Jesse Livermore"],
+    ["Few bets, big bets, infrequent bets.", "Mohnish Pabrai"],
+    ["Let price come to your level instead of chasing it.", "ICT (paraphrased)"],
+    ["Being too far ahead of your time is indistinguishable from being wrong.", "Howard Marks"],
+    ["Risk comes from not knowing what you're doing.", "Warren Buffett"],
+    ["Don't look for the needle in the haystack. Just buy the haystack.", "John Bogle"],
+    ["He who lives by the crystal ball will eat shattered glass.", "Ray Dalio"],
+    ["The whole secret to winning in the stock market is to lose the least amount possible when you're not right.", "William O'Neil"],
+    ["Far more money has been lost by investors preparing for corrections than has been lost in corrections themselves.", "Peter Lynch"],
+    ["Price is what you pay. Value is what you get.", "Warren Buffett"],
+    ["It's not supposed to be easy. Anyone who finds it easy is stupid.", "Charlie Munger"],
+    ["Stay the course.", "John Bogle"],
+    ["I just wait until there is money lying in the corner, and all I have to do is go over there and pick it up.", "Jim Rogers"],
+    ["I never risk more than 1% of my total equity on any one trade.", "Larry Hite"],
+    ["Invert, always invert.", "Charlie Munger"],
+    ["Getting money is one thing. Keeping it is another.", "Morgan Housel"],
+    ["Our favorite holding period is forever.", "Warren Buffett"],
+    ["Markets are constantly in a state of uncertainty and flux, and money is made by discounting the obvious and betting on the unexpected.", "George Soros"],
+    ["Judge yourself by whether you followed your plan, not by whether one trade won.", "Trading adage"],
+    ["Cut your losses short and let your profits run.", "Trading adage"]
+  ];
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  function draw() {
+    const n = Q.length, now = new Date();
+    const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+    let step = 17; while (gcd(step, n) !== 1) step++;     // jump around so neighbours differ
+    const [text, who] = Q[(day * step) % n];
+    document.getElementById("text").textContent = "\u201C" + text + "\u201D";
+    document.getElementById("who").innerHTML = "\u2014 " + who;
+    document.getElementById("count").textContent = n + " quotes, a new one each day";
+  }
+  draw();
+  setInterval(draw, 60000);
+</script>
+</body>
+</html>
